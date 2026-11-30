@@ -31,19 +31,16 @@ in
 
   services.openssh.ports = [ 2222 ];
 
-  # WSL2 は mirrored ネットワークで、Windows 側の NetBird (eth5, 100.67.0.0/16)
-  # が見える。そのアドレスだけに bind して LAN 側からの接続を防ぐ。
   mynix.services = {
-    t3code = {
-      enable = true;
-      host = "100.67.213.214";
-    };
+    # T3 Code 本体は loopback のみ。NetBird からは下の Caddy (HTTPS) 経由で届く。
+    t3code.enable = true;
 
-    # Linked environments 用。HTTPS も NetBird のアドレスだけで待ち受ける。
+    # WSL2 は mirrored ネットワークで、Windows 側の NetBird (eth5, 100.67.0.0/16)
+    # が見える。Caddy をそのアドレスだけに bind して LAN 側からの接続を防ぐ。
     localHttpsProxy = {
       enable = true;
       virtualHosts."t3-sunflower.mesh.tnmt.info" = {
-        upstream = "100.67.213.214:3773";
+        upstream = "127.0.0.1:3773";
         acmeDomain = "t3-sunflower.mesh.tnmt.info";
         extraConfig = "bind 100.67.213.214";
       };

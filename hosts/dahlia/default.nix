@@ -29,12 +29,9 @@ in
 
   system.stateVersion = "25.05";
 
-  # ポートは一般開放せず、firewall の trustedInterfaces 経由で NetBird から許可する。
   mynix.services = {
-    t3code = {
-      enable = true;
-      host = "0.0.0.0";
-    };
+    # T3 Code 本体は loopback のみ。NetBird からは下の Caddy (HTTPS) 経由で届く。
+    t3code.enable = true;
 
     # Linked environments は NetBird 上でも HTTPS が必要。
     localHttpsProxy.virtualHosts."t3-dahlia.mesh.tnmt.info" = {
