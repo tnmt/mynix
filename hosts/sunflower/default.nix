@@ -12,6 +12,7 @@ in
     services.openssh
     services.ccpocket-bridge
     services.t3code
+    ../../modules/nixos/services/local-https-proxy.nix
     ../../profiles/nixos/wsl.nix
     ../../modules/nixos/remotebuild/builder.nix
   ];
@@ -32,10 +33,24 @@ in
 
   # WSL2 は mirrored ネットワークで、Windows 側の NetBird (eth5, 100.67.0.0/16)
   # が見える。そのアドレスだけに bind して LAN 側からの接続を防ぐ。
-  mynix.services.t3code = {
-    enable = true;
-    host = "100.67.213.214";
+  mynix.services = {
+    t3code = {
+      enable = true;
+      host = "100.67.213.214";
+    };
+
+    # Linked environments 用。HTTPS も NetBird のアドレスだけで待ち受ける。
+    localHttpsProxy = {
+      enable = true;
+      virtualHosts."t3-sunflower.mesh.tnmt.info" = {
+        upstream = "100.67.213.214:3773";
+        acmeDomain = "t3-sunflower.mesh.tnmt.info";
+        extraConfig = "bind 100.67.213.214";
+      };
+    };
   };
+
+  networking.firewall.interfaces.eth5.allowedTCPPorts = [ 443 ];
 
   mynix.profiles.userTemplates = {
     typesafe = true;

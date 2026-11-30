@@ -7,14 +7,43 @@
 }:
 let
   cfg = config.mynix.services.localHttpsProxy;
+
+  acmeVhosts = lib.filterAttrs (_: vh: vh.acmeDomain != null) cfg.virtualHosts;
+  acmeDomains = lib.unique (lib.mapAttrsToList (_: vh: vh.acmeDomain) acmeVhosts);
+  certDir = domain: config.security.acme.certs.${domain}.directory;
 in
 {
   imports = [ ../../common/local-https-proxy.nix ];
 
-  options.mynix.services.localHttpsProxy.openFirewall = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = "Open ports 80/443 in the system firewall.";
+  options.mynix.services.localHttpsProxy = {
+    openFirewall = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Open ports 80/443 in the system firewall.";
+    };
+
+    virtualHosts = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options.acmeDomain = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "t3-dahlia.mesh.tnmt.info";
+            description = ''
+              Issue a publicly trusted certificate for this name through Let's Encrypt
+              (Cloudflare DNS-01) instead of using Caddy's internal CA. DNS-01 is needed
+              because the name resolves to a NetBird address that Let's Encrypt cannot reach.
+            '';
+          };
+        }
+      );
+    };
+
+    cloudflareTokenSecret = lib.mkOption {
+      type = lib.types.str;
+      default = "cloudflare_tnmt_dns_api_token";
+      description = "sops secret holding the Cloudflare API token (Zone:DNS:Edit) used for DNS-01.";
+    };
   };
 
   config = lib.mkMerge [
@@ -29,7 +58,12 @@ in
         enable = true;
         virtualHosts = lib.mapAttrs (_name: vh: {
           extraConfig = ''
-            tls internal
+            ${
+              if vh.acmeDomain == null then
+                "tls internal"
+              else
+                "tls ${certDir vh.acmeDomain}/fullchain.pem ${certDir vh.acmeDomain}/key.pem"
+            }
             reverse_proxy ${vh.upstream}
             ${vh.extraConfig}
           '';
@@ -41,6 +75,29 @@ in
           80
           443
         ];
+      };
+    })
+
+    (lib.mkIf (acmeDomains != [ ]) {
+      sops.secrets.${cfg.cloudflareTokenSecret} = { };
+      sops.templates."cloudflare-dns-credentials".content = ''
+        CLOUDFLARE_DNS_API_TOKEN=${config.sops.placeholder.${cfg.cloudflareTokenSecret}}
+      '';
+
+      security.acme = {
+        acceptTerms = true;
+        certs = lib.genAttrs acmeDomains (_: {
+          dnsProvider = "cloudflare";
+          environmentFile = config.sops.templates."cloudflare-dns-credentials".path;
+          group = config.services.caddy.group;
+          reloadServices = [ "caddy.service" ];
+        });
+      };
+
+      # 証明書が無い状態で Caddy が起動して失敗しないよう、初回発行を待つ。
+      systemd.services.caddy = {
+        wants = map (d: "acme-finished-${d}.target") acmeDomains;
+        after = map (d: "acme-finished-${d}.target") acmeDomains;
       };
     })
   ];
