@@ -17,6 +17,7 @@ in
     services.bootvine
     services.openssh
     services.ccpocket-bridge
+    services.t3code
     services.wayvnc
     ../../modules/programs/virtualisation.nix
     ../../modules/hardware/power-management.nix
@@ -27,6 +28,12 @@ in
   ];
 
   system.stateVersion = "25.05";
+
+  # ポートは一般開放せず、firewall の trustedInterfaces 経由で NetBird から許可する。
+  mynix.services.t3code = {
+    enable = true;
+    host = "0.0.0.0";
+  };
 
   mynix.profiles = {
     # Host-local networking and access. NetBird is the sole mesh; peers
