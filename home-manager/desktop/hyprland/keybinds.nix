@@ -192,9 +192,6 @@ let
     (b "SUPER + RETURN" "Terminal in current directory"
       ''hl.dsp.exec_cmd([[${terminal.default} --working-directory="$(terminal-cwd)"]])''
     )
-    (b "SUPER + ALT + RETURN" "Tmux"
-      ''hl.dsp.exec_cmd("${terminal.default} -e bash -c 'tmux attach || tmux new -s Work'")''
-    )
     (b "SUPER + SHIFT + RETURN" "Browser" ''hl.dsp.exec_cmd("launch-browser")'')
     (b "SUPER + SHIFT + B" "Browser" ''hl.dsp.exec_cmd("launch-browser")'')
     (b "SUPER + SHIFT + ALT + B" "Browser (private)" ''hl.dsp.exec_cmd("launch-browser --private")'')

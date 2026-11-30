@@ -20,7 +20,6 @@
     yazi = "extras/yazi/tokyonight_storm.toml";
     ghostty = "extras/ghostty/tokyonight_storm";
     gitui = "extras/gitui/tokyonight_storm.ron";
-    tmux = "extras/tmux/tokyonight_storm.tmux";
     discord = "extras/discord/tokyonight_storm.css";
     slack = "extras/slack/tokyonight_storm.txt";
     vim = "extras/vim/colors/tokyonight-storm.vim";
