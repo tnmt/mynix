@@ -39,6 +39,15 @@ in
       );
     };
 
+    acmeEmail = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = ''
+        Contact address registered with Let's Encrypt. Without it, expiry and
+        renewal-failure notices are never delivered.
+      '';
+    };
+
     cloudflareTokenSecret = lib.mkOption {
       type = lib.types.str;
       default = "cloudflare_tnmt_dns_api_token";
@@ -78,7 +87,7 @@ in
       };
     })
 
-    (lib.mkIf (acmeDomains != [ ]) {
+    (lib.mkIf (cfg.enable && acmeDomains != [ ]) {
       sops.secrets.${cfg.cloudflareTokenSecret} = { };
       sops.templates."cloudflare-dns-credentials".content = ''
         CLOUDFLARE_DNS_API_TOKEN=${config.sops.placeholder.${cfg.cloudflareTokenSecret}}
@@ -86,6 +95,7 @@ in
 
       security.acme = {
         acceptTerms = true;
+        defaults.email = cfg.acmeEmail;
         certs = lib.genAttrs acmeDomains (_: {
           dnsProvider = "cloudflare";
           environmentFile = config.sops.templates."cloudflare-dns-credentials".path;
@@ -94,7 +104,9 @@ in
         });
       };
 
-      # 証明書が無い状態で Caddy が起動して失敗しないよう、初回発行を待つ。
+      # 証明書の発行後に起動させたい。ただし初回デプロイでは、この順序付けが
+      # あっても Caddy が先に起動して失敗した実績がある。その場合は発行完了後に
+      # `systemctl restart caddy` で復旧する。
       systemd.services.caddy = {
         wants = map (d: "acme-finished-${d}.target") acmeDomains;
         after = map (d: "acme-finished-${d}.target") acmeDomains;
