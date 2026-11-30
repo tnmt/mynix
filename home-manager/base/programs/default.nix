@@ -17,7 +17,6 @@
     ./ssh-term.nix
     ./ssh.nix
     ./starship
-    ./tmux.nix
     ./vim.nix
     ./zsh.nix
   ];

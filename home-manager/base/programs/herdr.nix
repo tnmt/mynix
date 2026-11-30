@@ -16,8 +16,8 @@
   #   ~/.local/bin/herdr（imperative 版）が併存しバージョン混乱の元になる。
   home.packages = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.herdr ];
 
-  # tmux (home-manager/base/programs/tmux.nix) の prefix/操作感に合わせたキーバインド。
-  # prefix: tmux は shortcut = "t" なので ctrl+t に統一。
+  # 旧 tmux 設定の prefix/操作感を引き継いだキーバインド。
+  # prefix: tmux 時代の shortcut = "t" に合わせて ctrl+t。
   # キー表記は herdr 0.6+ の仕様: "prefix+n" = prefix を押してから n。
   # 裸の "n" は direct binding（グローバル）になりタイピングを奪うので使わないこと。
   # split_vertical/split_horizontal は「区切り線の向き」基準の命名（tmuxの-h/-vとは逆の視点）。

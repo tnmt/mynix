@@ -7,10 +7,10 @@
 
   home.packages = [
     pkgs.wsl-open
-    pkgs.wl-clipboard # WSLg の wayland 経由で tmux-yank が wl-copy 使用
+    pkgs.wl-clipboard # WSLg の wayland 経由のクリップボード用 (wl-copy)
   ];
 
-  # WSLg の wayland ソケット絶対パス指定 — tmux 等に継承させる。
+  # WSLg の wayland ソケット絶対パス指定 — 子プロセスに継承させる。
   home.sessionVariables = {
     WAYLAND_DISPLAY = "/mnt/wslg/runtime-dir/wayland-0";
   };

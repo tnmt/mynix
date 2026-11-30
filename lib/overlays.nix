@@ -59,13 +59,6 @@
       euphonica = prev.euphonica.overrideAttrs (old: {
         patches = (old.patches or [ ]) ++ [ ../packages/patches/euphonica-fetch-artist-without-mbid.patch ];
       });
-      tmux = prev.tmux.overrideAttrs (old: {
-        configureFlags =
-          (old.configureFlags or [ ])
-          ++ final.lib.optionals final.stdenv.hostPlatform.isDarwin [
-            "--disable-jemalloc"
-          ];
-      });
     }
   )
 ]
