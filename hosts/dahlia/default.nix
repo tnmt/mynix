@@ -29,10 +29,20 @@ in
 
   system.stateVersion = "25.05";
 
-  # ポートは一般開放せず、firewall の trustedInterfaces 経由で NetBird から許可する。
-  mynix.services.t3code = {
-    enable = true;
-    host = "0.0.0.0";
+  mynix.services = {
+    # T3 Code 本体は loopback のみ。NetBird からは下の Caddy (HTTPS) 経由で届く。
+    t3code.enable = true;
+
+    # Linked environments は NetBird 上でも HTTPS が必要。
+    localHttpsProxy.virtualHosts."t3-dahlia.mesh.tnmt.info" = {
+      upstream = "127.0.0.1:3773";
+      acmeDomain = "t3-dahlia.mesh.tnmt.info";
+      # givy と同じ :443 listener を共有するため bind で絞れない。NetBird の送信元だけを通す。
+      extraConfig = ''
+        @outsideNetbird not remote_ip 100.67.0.0/16
+        respond @outsideNetbird 403
+      '';
+    };
   };
 
   mynix.profiles = {
