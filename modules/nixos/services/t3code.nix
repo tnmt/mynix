@@ -50,6 +50,12 @@ in
   options.mynix.services.t3code = {
     enable = lib.mkEnableOption "T3 Code server";
 
+    desktop = lib.mkEnableOption ''
+      T3 Code desktop client only, without the systemd server. The app starts
+      its own server on 3773 (first free port from there) using ~/.t3, so it
+      cannot run next to the service
+    '';
+
     host = lib.mkOption {
       type = lib.types.str;
       default = "127.0.0.1";
@@ -68,12 +74,12 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ t3code ];
+  config = {
+    environment.systemPackages = lib.mkIf (cfg.enable || cfg.desktop) [ t3code ];
 
     # 認証情報 (pairing で発行した session) は ~/.t3/userdata/secrets に
     # 保存される。Nix store と sops には載せない。
-    systemd.services.t3code = {
+    systemd.services.t3code = lib.mkIf cfg.enable {
       description = "T3 Code Server";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];

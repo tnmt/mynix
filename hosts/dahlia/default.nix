@@ -31,6 +31,7 @@ in
 
   mynix.services = {
     # T3 Code 本体は loopback のみ。NetBird からは下の Caddy (HTTPS) 経由で届く。
+    # デスクトップ版は Local environment をオフにして、このサーバーへ接続する。
     t3code.enable = true;
 
     # Linked environments は NetBird 上でも HTTPS が必要。

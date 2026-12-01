@@ -162,6 +162,7 @@ in
 
     -- Pin apps to workspaces. "silent" opens them in the background without stealing focus.
     hl.window_rule({ match = { class = "^(org.sheprd.Sheprd)$" }, workspace = "1 silent" })
+    hl.window_rule({ match = { class = "^(com.t3tools.T3Code)$" }, workspace = "6 silent" })
     hl.window_rule({ match = { class = "^(brave-origin)$" }, workspace = "2 silent" })
     hl.window_rule({ match = { class = "^(md.obsidian.Obsidian)$" }, workspace = "3 silent" })
     hl.window_rule({ match = { class = "^(vesktop)$" }, workspace = "4 silent" })
@@ -174,6 +175,7 @@ in
       hl.exec_cmd("brave-origin")
       hl.exec_cmd("obsidian")
       hl.exec_cmd("chatgpt")
+      hl.exec_cmd("t3code-desktop")
     end)
 
     -- Noctalia is started via its home-manager systemd user service
