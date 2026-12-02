@@ -12,6 +12,7 @@
     ../../home-manager/desktop/mpd.nix
     ../../home-manager/desktop/euphonica.nix
     ../../home-manager/desktop/sheprd.nix
+    ../../home-manager/desktop/t3code.nix
     ../../home-manager/desktop/proton-drive-backup.nix
     ../../home-manager/devel/kiseki.nix
   ];
