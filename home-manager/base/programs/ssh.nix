@@ -18,7 +18,7 @@ _: {
         ServerAliveInterval = 60;
         ServerAliveCountMax = 5;
         HashKnownHosts = true;
-        ForwardAgent = true;
+        ForwardAgent = false;
         User = "tnmt";
         StrictHostKeyChecking = "no";
         AddKeysToAgent = "yes";
