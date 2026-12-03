@@ -98,8 +98,10 @@ in
         fi
         zle reset-prompt
       }
-      zle -N fzf-checkout-git-branch
-      bindkey '^xb' fzf-checkout-git-branch
+      if [[ -o zle ]]; then
+        zle -N fzf-checkout-git-branch
+        bindkey '^xb' fzf-checkout-git-branch
+      fi
 
       # fzf: ghq repository (Ctrl+])
       function fzf-cd-ghq-repository() {
@@ -110,8 +112,10 @@ in
         fi
         zle reset-prompt
       }
-      zle -N fzf-cd-ghq-repository
-      bindkey '^]' fzf-cd-ghq-repository
+      if [[ -o zle ]]; then
+        zle -N fzf-cd-ghq-repository
+        bindkey '^]' fzf-cd-ghq-repository
+      fi
 
       # herdr 起動 (Ctrl+S)。先頭スペースで履歴に残さない
       function launch-herdr() {
@@ -119,8 +123,10 @@ in
         BUFFER=' herdr'
         zle accept-line
       }
-      zle -N launch-herdr
-      bindkey '^S' launch-herdr
+      if [[ -o zle ]]; then
+        zle -N launch-herdr
+        bindkey '^S' launch-herdr
+      fi
 
       # Temp dir alias (needs to be a function, not alias, for date eval)
       function td() {
@@ -166,7 +172,7 @@ in
           fi
           return ret
         }
-        zle -N zle-line-init
+        [[ -o zle ]] && zle -N zle-line-init
       fi
     ''
     + lib.optionalString isLinux ''
