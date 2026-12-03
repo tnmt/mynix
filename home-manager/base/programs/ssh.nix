@@ -20,7 +20,7 @@ _: {
         HashKnownHosts = true;
         ForwardAgent = false;
         User = "tnmt";
-        StrictHostKeyChecking = "no";
+        StrictHostKeyChecking = "accept-new";
         AddKeysToAgent = "yes";
       };
     };
