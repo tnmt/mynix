@@ -8,7 +8,10 @@ in
     # SSH を多用するホスト向けの共通 keychain 設定。
     keychain = {
       enable = true;
-      keys = [ "id_ed25519" ];
+      keys = [
+        "id_rsa"
+        "id_ed25519"
+      ];
       extraFlags = [ "--quiet" ];
       # 標準の zsh 連携は起動のたびに keychain を実行し、約120ms かかる。
       # state ファイルの agent が生きていて鍵も載っていれば keychain を呼ばない。
