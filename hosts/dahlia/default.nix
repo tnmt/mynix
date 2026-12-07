@@ -106,9 +106,7 @@ in
     openssh.authorizedKeys.keys = with pubkeys; [
       hosts.work_mac
       hosts.sunflower_wsl_rsa
-      hosts.sunflower_wsl
       hosts.hydrangea_rsa
-      hosts.hydrangea
       mobile.moshiAndroid
       mobile.zfold7SshTerm
       mobile.iphone13miniSshTerm
