@@ -57,6 +57,7 @@ in
   };
 
   users.users."${username}".openssh.authorizedKeys.keys = with pubkeys; [
+    hosts.dahlia_rsa
     hosts.dahlia
     hosts.hydrangea
     # Authorize work_mac so ProxyJump via vps01 (used for the auto

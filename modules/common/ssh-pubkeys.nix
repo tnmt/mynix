@@ -24,6 +24,8 @@
     # ed25519 per-host keys, generated with `ssh-keygen -t ed25519
     # -a 100` on each machine.
     dahlia = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPzvOWsFZvqwisafP0yU9X4xOl432dwl2t5tG/JqeKKE tnmt@dahlia";
+    # RSA 4096 primary key for dahlia; dahlia (ed25519) stays as fallback.
+    dahlia_rsa = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCy0X0kBhQpT2aU3bxbNw+WwdyUa9AwPX5av/T1hX0Cb+d+xjbU80xC4vVNh3m4aHcE5Mad7a8fBnrYfAaiJjtRdun6wkAYFvTP8y5E0nyxFNTyw0a1LP3QlLuyNro3izJ2r24Mr807EaBu7i7MNwqKy04Q1VR6upyxQsZNplO1OCI/FEV8/fekuBmyKt0YmvBM3y1pGWGXCHnCwcVtolLMjGfM6BsdgdXhZlGRYwK7Lk7FILog1UfZABLIM2z87BWINoUuM5TTMh3gpJYyFYbtez3iBzJdKTov9YJWgqutHlrrDkSwVWov5q3wl8K3Kxz6OsMDE79RGCcFFBv9vdcDq+GLJPaun5PCQ/Yb+11fGRMS9DlA33YuQhmvmH7hqK14+qna1tOMpsISwtSjZkvWjpZcuzMyC4XthW5tUW+K5U/WWbMFdVq1wV/MAn7XVJXLXBllQFBEoD2el9lndAMUlvcqiKOmEpjEzDZVld91i7t3XGjghgnbjb4arihDRUw4Hu4YjJuU/wNQr2YAAXeiZasAnFPVSjZGUP4IFADNheqqJPWXYmyTeXCyh+R+Mcv3g4CD4HP2KxaE71p+HZxCjnR1tQcUjb1GbK27s06UeTCfZXApiaKQTbJv4koT5reHi3c8+k2xFjL1s9zU2XlwdZz4l2oNHqwUL2fOwm6QWw== tnmt@dahlia (RSA 4096)";
     sunflower = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB6Sd4qopOMGHN2wJYOWciPud8lFWnmTUit8RWLBpC4V tnmt@sunflower";
     sunflower_wsl = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINIK98Iy+8/zRYoc4VRxc2dYCwkhz3i7RVz6DfaQuEN4 tnmt@sunflower";
     # RSA 4096 primary key for sunflower WSL; sunflower_wsl (ed25519) stays as fallback.
