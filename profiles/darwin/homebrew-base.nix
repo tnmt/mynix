@@ -13,13 +13,6 @@ _: {
         name = "sheprd-labs/tap";
         trusted = true;
       }
-      {
-        name = "takai/tap";
-        trusted = true;
-      }
-    ];
-    brews = [
-      "takai/tap/git-ai-commit"
     ];
     casks = [
       "1password"
