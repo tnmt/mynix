@@ -22,12 +22,9 @@ _: {
         User = "tnmt";
         StrictHostKeyChecking = "accept-new";
         AddKeysToAgent = "yes";
-        # 既定の探索順は ed25519 が rsa より先。RSA を主にするため明示する。
+        # 既定では id_ed25519 なども探索して提示するため、ユーザー認証に使う RSA 鍵だけを明示する。
         # 鍵ファイルがないホストでは ssh が黙って読み飛ばす。
-        IdentityFile = [
-          "~/.ssh/id_rsa"
-          "~/.ssh/id_ed25519"
-        ];
+        IdentityFile = [ "~/.ssh/id_rsa" ];
       };
     };
 
