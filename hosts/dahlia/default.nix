@@ -105,6 +105,7 @@ in
     # so it is safe to roll this out before cleaning up the manual file.
     openssh.authorizedKeys.keys = with pubkeys; [
       hosts.work_mac
+      hosts.work_mac_rsa
       hosts.sunflower_wsl_rsa
       hosts.hydrangea_rsa
       mobile.moshiAndroid
