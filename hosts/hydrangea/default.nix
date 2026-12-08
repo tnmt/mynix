@@ -41,9 +41,7 @@ in
   services.openssh.enable = true;
 
   users.users."${username}".openssh.authorizedKeys.keys = with pubkeys; [
-    hosts.work_mac
     hosts.work_mac_rsa
-    hosts.dahlia
     hosts.dahlia_rsa
     mobile.zfold7SshTerm
   ];

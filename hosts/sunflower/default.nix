@@ -62,7 +62,6 @@ in
     # Authorize work_mac so ProxyJump via vps01 (used for the auto
     # route switch when outside the home network) can authenticate
     # directly to sunflower without relying on agent forwarding.
-    hosts.work_mac
     hosts.work_mac_rsa
     mobile.moshiAndroid
     mobile.zfold7SshTerm
