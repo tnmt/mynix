@@ -9,8 +9,8 @@
     "vimiv/styles/tokyonight-storm".text = ''
       [STYLE]
       base00 = ${theme.background}
-      base01 = ${theme.bg_dark}
-      base02 = ${theme.bg_highlight}
+      base01 = ${theme.bgDark}
+      base02 = ${theme.bgHighlight}
       base03 = ${theme.comment}
       base04 = ${theme.color7}
       base05 = ${theme.foreground}

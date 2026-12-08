@@ -6,8 +6,8 @@
       default-bg = theme.background;
       default-fg = theme.foreground;
       statusbar-fg = theme.foreground;
-      statusbar-bg = theme.bg_dark;
-      inputbar-bg = theme.bg_dark;
+      statusbar-bg = theme.bgDark;
+      inputbar-bg = theme.bgDark;
       inputbar-fg = theme.foreground;
       notification-bg = theme.background;
       notification-fg = theme.foreground;
@@ -17,9 +17,9 @@
       notification-warning-fg = theme.background;
       highlight-color = theme.accent;
       highlight-active-color = theme.teal;
-      completion-bg = theme.bg_dark;
+      completion-bg = theme.bgDark;
       completion-fg = theme.foreground;
-      completion-highlight-bg = theme.bg_highlight;
+      completion-highlight-bg = theme.bgHighlight;
       completion-highlight-fg = theme.foreground;
       recolor-lightcolor = theme.background;
       recolor-darkcolor = theme.foreground;

@@ -25,8 +25,8 @@
     comment = "${theme.comment}"
     dark5 = "${theme.dark5}"
     terminal_black = "${theme.color8}"
-    bg_highlight = "${theme.bg_highlight}"
+    bg_highlight = "${theme.bgHighlight}"
     bg = "${theme.background}"
-    bg_dark = "${theme.bg_dark}"
+    bg_dark = "${theme.bgDark}"
   '';
 }

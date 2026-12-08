@@ -72,9 +72,9 @@ in
   home.packages = [ pkgs.tig ];
 
   xdg.configFile."tig/config".text = ''
-    color cursor ${c theme.foreground} ${c theme.bg_visual} bold
+    color cursor ${c theme.foreground} ${c theme.bgVisual} bold
     color cursor-blur ${c theme.foreground} ${c theme.color8}
-    color title-focus ${c theme.foreground} ${c theme.bg_visual} bold
-    color title-blur ${c theme.color7} ${c theme.bg_highlight}
+    color title-focus ${c theme.foreground} ${c theme.bgVisual} bold
+    color title-blur ${c theme.color7} ${c theme.bgHighlight}
   '';
 }

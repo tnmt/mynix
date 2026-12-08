@@ -41,7 +41,7 @@ in
         border_size = 1,
         col = {
           active_border = { colors = { "rgba(${hex theme.accent}ee)", "rgba(${hex theme.color5}ee)" }, angle = 45 },
-          inactive_border = "rgba(${hex theme.bg_highlight}80)",
+          inactive_border = "rgba(${hex theme.bgHighlight}80)",
         },
         resize_on_border = true,
         allow_tearing = true,
