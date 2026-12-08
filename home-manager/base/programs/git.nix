@@ -122,7 +122,7 @@ in
   xdg.configFile."git/github-identity".text = ''
     [user]
       email = 56112+tnmt@users.noreply.github.com
-      signingkey = ~/.ssh/id_ed25519.pub
+      signingkey = ~/.ssh/id_rsa.pub
     [gpg]
       format = ssh
     [commit]
