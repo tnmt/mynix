@@ -41,8 +41,8 @@ in
   services.openssh.enable = true;
 
   users.users."${username}".openssh.authorizedKeys.keys = with pubkeys; [
-    hosts.workMacRsa
     hosts.dahliaRsa
+    hosts.sunflowerWslRsa
     mobile.zfold7SshTerm
   ];
 
