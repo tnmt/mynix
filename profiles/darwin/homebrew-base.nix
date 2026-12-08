@@ -43,7 +43,7 @@ _: {
       "sheprd-labs/tap/sheprd"
       "raycast"
       "slack"
-      "vimr"
+      "neovide-app"
       "windows-app"
       "zoom"
     ];
