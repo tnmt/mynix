@@ -43,7 +43,7 @@
     in
     {
       inherit (nurPackages)
-        ccpocket-bridge
+        sozoro-bridge
         givy
         mdhq
         plannotator

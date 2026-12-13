@@ -12,7 +12,7 @@ let
   # codex を隠してしまう。CLI は Home Manager 側に一本化する。
   t3code = pkgs.t3code.override { enableCodex = false; };
 
-  # ccpocket-bridge と同じく、systemd 経由では SSH_AUTH_SOCK が無いので
+  # sozoro-bridge と同じく、systemd 経由では SSH_AUTH_SOCK が無いので
   # keychain の agent を読み込んでから ssh を起動する。
   keychainSsh = pkgs.writeShellApplication {
     name = "ssh";

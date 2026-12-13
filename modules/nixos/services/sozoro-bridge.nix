@@ -13,12 +13,12 @@ let
     fi
 
     if [ -z "''${SSH_AUTH_SOCK:-}" ] || [ ! -S "$SSH_AUTH_SOCK" ]; then
-      echo "ccpocket-bridge: keychain agent unavailable" >&2
+      echo "sozoro-bridge: keychain agent unavailable" >&2
       exit 1
     fi
   '';
 
-  ccpocketSsh = pkgs.writeShellApplication {
+  sozoroSsh = pkgs.writeShellApplication {
     name = "ssh";
     runtimeInputs = [
       pkgs.coreutils
@@ -46,34 +46,34 @@ in
     secrets.anthropic_api_key = {
       sopsFile = ../../../secrets/common.yaml;
     };
-    secrets.ccpocket_bridge_api_key = {
+    secrets.sozoro_bridge_api_key = {
       sopsFile = ../../../secrets/common.yaml;
     };
-    templates.ccpocketBridgeEnv = {
+    templates.sozoroBridgeEnv = {
       content = ''
         ANTHROPIC_API_KEY=${config.sops.placeholder.anthropic_api_key}
-        BRIDGE_API_KEY=${config.sops.placeholder.ccpocket_bridge_api_key}
+        BRIDGE_API_KEY=${config.sops.placeholder.sozoro_bridge_api_key}
       '';
       owner = username;
     };
   };
 
-  systemd.services.ccpocket-bridge = {
-    description = "CC Pocket Bridge Server";
+  systemd.services.sozoro-bridge = {
+    description = "Sozoro Bridge Server";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "simple";
       User = username;
-      ExecStart = "${pkgs.ccpocket-bridge}/bin/ccpocket-bridge";
+      ExecStart = "${pkgs.sozoro-bridge}/bin/sozoro-bridge";
       Restart = "on-failure";
       RestartSec = 10;
-      EnvironmentFile = config.sops.templates.ccpocketBridgeEnv.path;
+      EnvironmentFile = config.sops.templates.sozoroBridgeEnv.path;
       Environment = [
         "HOME=/home/${username}"
-        "PATH=${ccpocketSsh}/bin:/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin"
-        "GIT_SSH_COMMAND=${ccpocketSsh}/bin/ssh"
+        "PATH=${sozoroSsh}/bin:/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin"
+        "GIT_SSH_COMMAND=${sozoroSsh}/bin/ssh"
       ];
     };
   };

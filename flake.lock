@@ -478,11 +478,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796683366,
-        "narHash": "sha256-C5BxD5a0wC/x8tlReOM+VwfetCWxIZjYDZjVJq65IV4=",
+        "lastModified": 1797141523,
+        "narHash": "sha256-UWgJyUK4WLqSNwQWPjUIKP2EcVYtc3QOZQgn0SlyhE4=",
         "owner": "tnmt",
         "repo": "nur-packages",
-        "rev": "28e3913024008802a5c0faba4f1d22b07bee94c4",
+        "rev": "d8d3defae98b469fcad4e83be42775cf7dcff9db",
         "type": "github"
       },
       "original": {

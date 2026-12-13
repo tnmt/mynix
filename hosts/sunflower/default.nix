@@ -10,7 +10,7 @@ in
   imports = [
     ../../modules/nixos/core
     services.openssh
-    services.ccpocket-bridge
+    services.sozoro-bridge
     services.t3code
     ../../modules/nixos/services/local-https-proxy.nix
     ../../profiles/nixos/wsl.nix

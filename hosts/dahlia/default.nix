@@ -16,7 +16,7 @@ in
     ../../modules/nixos/core
     services.bootvine
     services.openssh
-    services.ccpocket-bridge
+    services.sozoro-bridge
     services.t3code
     services.wayvnc
     ../../modules/programs/virtualisation.nix
