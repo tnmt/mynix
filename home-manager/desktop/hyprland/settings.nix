@@ -159,6 +159,10 @@ in
     hl.window_rule({ match = { class = "^(thunar)$" }, float = true })
     hl.window_rule({ match = { class = "^(thunar)$" }, center = true })
     hl.window_rule({ match = { class = "^(thunar)$" }, size = { 1100, 700 } })
+    -- Asyar is a launcher: float it over the current workspace instead of tiling
+    hl.window_rule({ match = { class = "^(asyar)$" }, float = true })
+    hl.window_rule({ match = { class = "^(asyar)$" }, center = true })
+    hl.window_rule({ match = { class = "^(asyar)$" }, size = { 800, 520 } })
 
     -- Pin apps to workspaces. "silent" opens them in the background without stealing focus.
     hl.window_rule({ match = { class = "^(org.sheprd.Sheprd)$" }, workspace = "1 silent" })
