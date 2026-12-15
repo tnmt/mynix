@@ -128,6 +128,13 @@ in
     };
   };
 
+  # Terminal=true の .desktop を gio 経由で起動するランチャー（asyar 等）は、
+  # xdg-terminal-exec で端末を解決する。未設定だと gio が端末を見つけられず失敗する。
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = [ "com.mitchellh.ghostty.desktop" ];
+  };
+
   xdg.configFile = {
     "Kvantum/Tokyo-Night-Storm/Tokyo-Night-Storm.kvconfig".source =
       ./kvantum/Tokyo-Night-Storm.kvconfig;
