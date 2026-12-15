@@ -172,6 +172,7 @@ in
 
     hl.on("hyprland.start", function()
       hl.exec_cmd("sheprd")
+      hl.exec_cmd("asyar")
       hl.exec_cmd("brave-origin")
       hl.exec_cmd("obsidian")
       hl.exec_cmd("chatgpt")

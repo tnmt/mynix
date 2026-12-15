@@ -43,6 +43,7 @@
     in
     {
       inherit (nurPackages)
+        asyar
         sozoro-bridge
         givy
         mdhq
