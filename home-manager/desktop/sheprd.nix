@@ -37,7 +37,7 @@ in
     line_height = ${toString lineHeight}
     # fallback を指定すると Nerd Font の自動フォールバックは効かなくなるが、
     # 主フォントが Nerd Font 入りなのでアイコンは出る。
-    fallback = [ "${fonts.sans}" ]
+    fallback = [ "${fonts.braille}", "${fonts.sans}" ]
 
     # blur は Hyprland のウィンドウ blur に任せる。Sheprd 側の blur は KDE の
     # blur protocol 経由でしか効かないので指定しない。
