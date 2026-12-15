@@ -184,7 +184,7 @@ let
     (b "SUPER + SPACE" "Launch apps" ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher")'')
     (b "SUPER + CTRL + SPACE" "Asyar launcher" ''hl.dsp.exec_cmd("asyar-summon")'')
     (b "SUPER + CTRL + E" "Emoji picker" ''hl.dsp.exec_cmd("noctalia msg panel-toggle launcher /emo")'')
-    (b "SUPER + K" "Show key bindings"
+    (b "SUPER + SHIFT + K" "Show key bindings"
       ''hl.dsp.exec_cmd("noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet")''
     )
     (b "SUPER + CTRL + R" "Set quick reminder" ''hl.dsp.exec_cmd("quick-reminder")'')
