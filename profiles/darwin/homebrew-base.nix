@@ -19,6 +19,7 @@ _: {
       "1password-cli"
       "antinote"
       "appcleaner"
+      "asyar"
       "brave-origin"
       "chatgpt"
       "choosy"
