@@ -22,7 +22,7 @@ jobs:
       - name: Set date
         id: date
         run: echo "today=$(TZ=Asia/Tokyo date +%F)" >> "$GITHUB_OUTPUT"
-      - uses: DeterminateSystems/update-flake-lock@a6b01882e9290a55d390f352ff11664ceea1661a # main
+      - uses: DeterminateSystems/update-flake-lock@3416ece8e0dff9fb7285f97655cd24c6f14167eb # main
         id: update
         with:
           token: ${{ secrets.FLAKE_UPDATE_PAT }}
