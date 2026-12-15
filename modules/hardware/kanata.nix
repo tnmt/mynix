@@ -14,6 +14,12 @@
     };
   };
 
+  # kanata's device watcher sometimes fails to re-register keyboards that
+  # reappear after suspend, leaving them unremapped until a restart.
+  powerManagement.resumeCommands = ''
+    systemctl restart kanata-default.service
+  '';
+
   services.kanata = {
     enable = true;
     keyboards.default = {
