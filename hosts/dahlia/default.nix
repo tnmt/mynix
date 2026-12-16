@@ -83,6 +83,21 @@ in
     };
   };
 
+  # NixOS の snapper は .snapshots を作らない。tmpfiles の v は btrfs 上で subvolume を作る。
+  # ~/Dropbox は別 subvolume なので @home のスナップショットには含まれない。
+  systemd.tmpfiles.rules = [ "v /home/.snapshots 0750 root root -" ];
+  services.snapper.configs.home = {
+    SUBVOLUME = "/home";
+    ALLOW_USERS = [ username ];
+    TIMELINE_CREATE = true;
+    TIMELINE_CLEANUP = true;
+    TIMELINE_LIMIT_HOURLY = 12;
+    TIMELINE_LIMIT_DAILY = 14;
+    TIMELINE_LIMIT_WEEKLY = 4;
+    TIMELINE_LIMIT_MONTHLY = 3;
+    TIMELINE_LIMIT_YEARLY = 0;
+  };
+
   # Dropbox LANSync: TCP=peer転送, UDP=ブロードキャスト発見
   # 6600: MPD (netbird + LAN からのアクセスを許可)
   networking.firewall = {
