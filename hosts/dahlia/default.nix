@@ -29,6 +29,8 @@ in
 
   system.stateVersion = "25.05";
 
+  virtualisation.waydroid.enable = true;
+
   mynix.services = {
     # T3 Code 本体は loopback のみ。NetBird からは下の Caddy (HTTPS) 経由で届く。
     # デスクトップ版は Local environment をオフにして、このサーバーへ接続する。
