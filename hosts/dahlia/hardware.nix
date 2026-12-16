@@ -34,6 +34,8 @@
     supportedFilesystems = [ "btrfs" ];
   };
 
+  services.fwupd.enable = true;
+
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";
