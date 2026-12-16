@@ -34,6 +34,12 @@
     supportedFilesystems = [ "btrfs" ];
   };
 
+  services.btrfs.autoScrub = {
+    enable = true;
+    interval = "monthly";
+    fileSystems = [ "/" ];
+  };
+
   hardware = {
     enableRedistributableFirmware = true;
     graphics.enable = true;
