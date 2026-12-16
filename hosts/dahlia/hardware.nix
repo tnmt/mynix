@@ -1,5 +1,5 @@
 # Hardware configuration for dahlia (ThinkPad X13 Gen1)
-# AMD Ryzen 5 PRO 4650U, AMD Renoir GPU, 256GB NVMe
+# AMD Ryzen 5 PRO 4650U, AMD Renoir GPU, 32GB RAM, 2TB NVMe
 # Filesystems / swap are declared in ./disko.nix
 { lib, pkgs, ... }:
 {
