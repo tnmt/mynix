@@ -1,5 +1,6 @@
 {
   homeDirectory,
+  pkgs,
   username,
   ...
 }:
@@ -29,7 +30,11 @@ in
 
   system.stateVersion = "25.05";
 
-  virtualisation.waydroid.enable = true;
+  virtualisation.waydroid = {
+    enable = true;
+    # dahlia のカーネルに legacy iptables (ip_tables) が無く、既定のままだと waydroid-net.sh が NAT 設定で失敗する
+    package = pkgs.waydroid.override { withNftables = true; };
+  };
 
   mynix.services = {
     # T3 Code 本体は loopback のみ。NetBird からは下の Caddy (HTTPS) 経由で届く。
