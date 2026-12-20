@@ -1,7 +1,6 @@
 # Shared content builder for ~/.ssh/conf.d/private.config.
 # Consumed by profiles/common/sops-shared.nix (mkSshPrivateTemplate).
-# The LAN prefix (first three octets of the
-# private subnet) and the vps01 FQDN are substituted from sops secrets
+# The vps01 FQDN is substituted from a sops secret
 # at activation time via config.sops.placeholder.<name>, so only
 # non-identifying tokens (host-suffix octets, local aliases, ports)
 # live in plaintext Nix. Short host names (e.g. `dahlia`) resolve via
@@ -13,14 +12,13 @@
 #                       when the NetBird peer is unreachable).
 # tier = "workstation": the LAN hub itself. Self-reference sunflower
 #                       blocks are dropped (useless on the hub), and
-#                       LAN peers (dahlia, obsync, silvea) are reached
-#                       directly instead of via ProxyJump.
+#                       dahlia is reached directly instead of via
+#                       ProxyJump.
 #
 # The hub-is-workstation coupling is intentional: there is no current
 # use case for a non-hub workstation. If one appears, re-introduce a
 # `selfIsHub` flag rather than guessing from tier.
 {
-  lanPrefix,
   vps01Host,
   myPrivateGitServer,
   tier,
@@ -80,16 +78,6 @@ let
         ProxyJump vps01
     Host dahlia
         HostName dahlia
-        ControlMaster no
-
-    # === obsync (LAN direct) ===
-    Host obsync
-        HostName ${lanPrefix}.40
-        ControlMaster no
-
-    # === silvea (LAN direct) ===
-    Host silvea
-        HostName ${lanPrefix}.41
         ControlMaster no
   '';
 

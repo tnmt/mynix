@@ -212,7 +212,6 @@ in
         sshPrivateConfig = {
           owner = username;
           content = sopsShared.mkSshPrivateTemplate {
-            lanPrefixPlaceholder = config.sops.placeholder.lan_prefix;
             vps01HostPlaceholder = config.sops.placeholder.vps01_host;
             myPrivateGitServer = {
               host = config.sops.placeholder.my_private_git_server_host;

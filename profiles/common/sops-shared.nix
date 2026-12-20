@@ -48,10 +48,6 @@ let
   mkSshPrivateSecrets =
     { personalSopsFile }:
     {
-      lan_prefix = {
-        sopsFile = personalSopsFile;
-        key = "lan_prefix";
-      };
       vps01_host = {
         sopsFile = personalSopsFile;
         key = "vps01_host";
@@ -97,13 +93,11 @@ let
 
   mkSshPrivateTemplate =
     {
-      lanPrefixPlaceholder,
       vps01HostPlaceholder,
       myPrivateGitServer,
       tier,
     }:
     import ./ssh-private-content.nix {
-      lanPrefix = lanPrefixPlaceholder;
       vps01Host = vps01HostPlaceholder;
       inherit myPrivateGitServer;
       inherit tier;
