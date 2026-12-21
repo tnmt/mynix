@@ -16,6 +16,9 @@ let
   family = "PlemolJP Console NF";
   sizeScale = if isLinux then 1.5 else 1.125;
   lineHeight = if isLinux then 1.1 else 1.43;
+  # braille 用の DejaVu Sans は Linux の fontconfig が Unifont を選ぶ問題の回避策。
+  # darwin には DejaVu Sans が入っておらず、指定すると未インストール警告が出る。
+  fallbackFonts = lib.optional isLinux fonts.braille ++ [ fonts.sans ];
 in
 {
   # darwin は sheprd cask（homebrew 側）で入れる。
@@ -37,7 +40,7 @@ in
     line_height = ${toString lineHeight}
     # fallback を指定すると Nerd Font の自動フォールバックは効かなくなるが、
     # 主フォントが Nerd Font 入りなのでアイコンは出る。
-    fallback = [ "${fonts.braille}", "${fonts.sans}" ]
+    fallback = [ ${lib.concatMapStringsSep ", " (f: ''"${f}"'') fallbackFonts} ]
 
     # blur は Hyprland のウィンドウ blur に任せる。Sheprd 側の blur は KDE の
     # blur protocol 経由でしか効かないので指定しない。
