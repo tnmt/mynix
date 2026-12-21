@@ -74,6 +74,12 @@ in
     done
   '';
 
+  # Windows 版 Codex Desktop は WSL 接続時に /usr/bin/bash を決め打ちで起動する。
+  # NixOS には存在しないため、無いと接続に失敗する。
+  systemd.tmpfiles.rules = [
+    "L+ /usr/bin/bash - - - - /run/current-system/sw/bin/bash"
+  ];
+
   # tier = "workstation" implies "this host is the LAN hub itself", so
   # self-reference sunflower blocks are skipped and LAN peers resolve
   # directly. sunflower is currently the only WSL host and also the
