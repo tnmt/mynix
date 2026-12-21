@@ -120,6 +120,7 @@ in
       "docker"
       "libvirtd"
       "video" # backlight brightness write access (see modules/hardware/power-management.nix)
+      "tss"
     ];
     linger = true;
     # Declarative authorized_keys. Lives at /etc/ssh/authorized_keys.d/<user>;
