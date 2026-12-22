@@ -46,5 +46,6 @@
     })
     pkgs.msgvault
     pkgs.symbol-desktop-wallet
+    pkgs.tern
   ];
 }

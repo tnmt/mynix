@@ -52,6 +52,7 @@
         roots
         sheprd
         symbol-desktop-wallet
+        tern
         ;
       # 外部プロバイダによる Artist メタデータ取得が MusicBrainz Artist ID
       # (MUSICBRAINZ_ARTISTID タグ) 必須になっており、タグ無しのライブラリでは
