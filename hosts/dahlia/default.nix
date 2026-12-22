@@ -16,6 +16,7 @@ in
 
     ../../modules/nixos/core
     services.bootvine
+    services.immurok
     services.openssh
     services.sozoro-bridge
     services.t3code
@@ -37,6 +38,8 @@ in
   };
 
   mynix.services = {
+    immurok.enable = true;
+
     # T3 Code 本体は loopback のみ。NetBird からは下の Caddy (HTTPS) 経由で届く。
     # デスクトップ版は Local environment をオフにして、このサーバーへ接続する。
     t3code.enable = true;

@@ -46,6 +46,7 @@
         asyar
         sozoro-bridge
         givy
+        immurok
         mdhq
         plannotator
         proton-drive-cli
