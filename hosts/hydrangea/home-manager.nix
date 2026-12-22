@@ -1,9 +1,11 @@
-{ ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../../profiles/home-manager/darwin-development.nix
     ../../profiles/home-manager/ssh-agent-keychain.nix
   ];
+
+  home.packages = [ pkgs.tern ];
 
   # macOS ではログインセッションに launchd の ssh-agent (鍵なし) の SSH_AUTH_SOCK が
   # 入っており、既存シェルには 1Password agent の値も残りうる。keychain が
