@@ -1,4 +1,5 @@
 {
+  lib,
   username,
   ...
 }:
@@ -46,6 +47,10 @@ in
       };
     };
   };
+
+  # Bridge の自己署名 CA。Bridge 初回起動後に取り出してこのファイルに置く
+  # (手順は PR 本文)。ファイルが無い間は登録しない。
+  security.pki.certificateFiles = lib.optional (builtins.pathExists ./protonmail-bridge-ca.crt) ./protonmail-bridge-ca.crt;
 
   networking.firewall.interfaces.eth5.allowedTCPPorts = [ 443 ];
 
