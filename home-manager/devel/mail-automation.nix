@@ -52,7 +52,13 @@ in
     };
   };
 
-  home.packages = [ pkgs.msgvault ];
+  # `protonmail-bridge --cli` を手動で使うとき、シェルの PATH に pass と gpg が
+  # 無いと keychain を検出できず、vault が暗号化されないまま作られる。
+  home.packages = [
+    pkgs.msgvault
+    pkgs.pass
+    pkgs.gnupg
+  ];
 
   # daemon が止まって同期が空く問題 (CLI 実行時にしか自動起動しない) を避けるため、
   # 最初から常駐させる。アカウントと同期スケジュールは ~/.msgvault/config.toml で
