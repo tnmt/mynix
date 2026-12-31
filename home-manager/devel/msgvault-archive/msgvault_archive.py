@@ -7,7 +7,9 @@ LLM を介さない決定的な処理で、メール本文は wallabag に渡す
 
 import argparse
 import datetime
+import html
 import html.parser
+import http.client
 import json
 import os
 import re
@@ -20,11 +22,10 @@ import urllib.request
 from pathlib import Path
 
 USER_AGENT = "msgvault-archive"
-TRACKING_PIXEL = re.compile(
-    r"""(?isx)<img\b[^>]*?\s(?:width|height)\s*=\s*(?:"1(?:px)?"|'1(?:px)?'|1(?:px)?(?=[\s>/]))[^>]*>"""
-)
 MAX_HOPS = 5
 MAX_FAILURES = 3
+# 数時間の障害でメールを取りこぼさないよう、回数に加えて経過日数も打ち切りの条件にする
+GIVE_UP_AFTER = datetime.timedelta(days=7)
 SEARCH_PAGE = 100
 SEARCH_MAX_PAGES = 50
 MAX_CONTENT_BYTES = 5 * 1024 * 1024
@@ -89,15 +90,27 @@ class State:
 
     def mark_done(self, key, entry_id):
         self.data["done"][key] = {"entry": entry_id, "at": now()}
+        self.data["failed"].pop(key, None)
 
     def mark_failed(self, key, error):
-        n = self.data["failed"].get(key, {}).get("count", 0) + 1
-        self.data["failed"][key] = {"count": n, "error": error, "at": now()}
-        if n >= MAX_FAILURES:
+        prev = self.data["failed"].get(key, {})
+        n = prev.get("count", 0) + 1
+        first = prev.get("first") or prev.get("at") or now()
+        self.data["failed"][key] = {"count": n, "error": error, "first": first, "at": now()}
+        age = datetime.datetime.now().astimezone() - datetime.datetime.fromisoformat(first)
+        if n >= MAX_FAILURES and age >= GIVE_UP_AFTER:
             self.mark_skipped(key, f"gave up after {n} failures: {error}")
 
     def mark_skipped(self, key, reason):
         self.data["skipped"][key] = {"reason": reason, "at": now()}
+
+    def retry(self):
+        # 登録済みだったメールは戻さない (wallabag で削除した記事が復活しないように)
+        keys = [k for k, v in self.data["skipped"].items() if v["reason"] != "already in wallabag"]
+        for k in keys:
+            del self.data["skipped"][k]
+        self.data["failed"] = {}
+        return len(keys)
 
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -159,13 +172,61 @@ def extract_links(body_html):
     return p.links
 
 
+# wallabag が content をそのまま表示しても安全なように、許可したタグと属性だけで組み立て直す
+ALLOWED_TAGS = frozenset(
+    "a abbr article b blockquote br caption cite code col colgroup dd del div dl dt em figcaption "
+    "figure h1 h2 h3 h4 h5 h6 hr i img ins li ol p pre q s section small span strong sub sup "
+    "table tbody td tfoot th thead tr u ul".split()
+)
+ALLOWED_ATTRS = frozenset(("href", "src", "alt", "title", "width", "height", "colspan", "rowspan"))
+ALLOWED_SCHEMES = frozenset(("http", "https", "mailto"))
+VOID_TAGS = frozenset(("br", "col", "hr", "img"))
+# 中身のテキストごと捨てるタグ
+DROPPED_TAGS = frozenset(("script", "style", "title", "iframe", "object", "noscript", "template", "svg", "math"))
+
+
+def _safe_url(value):
+    scheme = re.match(r"([a-zA-Z][\w+.-]*):", re.sub(r"[\x00-\x20]+", "", value))
+    return not scheme or scheme.group(1).lower() in ALLOWED_SCHEMES
+
+
+class _Sanitizer(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.out = []
+        self._dropped = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in DROPPED_TAGS:
+            self._dropped.append(tag)
+        if self._dropped or tag not in ALLOWED_TAGS:
+            return
+        a = {k: v or "" for k, v in attrs if k in ALLOWED_ATTRS}
+        # 開封トラッキング用の 1px 画像は、wallabag が表示時に取得してしまうので除く
+        if tag == "img" and any(a.get(k, "").strip() in ("1", "1px") for k in ("width", "height")):
+            return
+        for k in ("href", "src"):
+            if k in a and not _safe_url(a[k]):
+                del a[k]
+        rendered = "".join(f' {k}="{html.escape(v)}"' for k, v in a.items())
+        self.out.append(f"<{tag}{rendered}>")
+
+    def handle_endtag(self, tag):
+        if tag in self._dropped:
+            del self._dropped[self._dropped.index(tag):]
+        elif not self._dropped and tag in ALLOWED_TAGS and tag not in VOID_TAGS:
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        if not self._dropped:
+            self.out.append(html.escape(data, quote=False))
+
+
 def clean_content(body_html):
-    m = re.search(r"(?is)<body[^>]*>(.*)</body>", body_html)
-    content = m.group(1) if m else body_html
-    content = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", "", content)
-    # 開封トラッキング用の 1px 画像は、wallabag が表示時に取得してしまうので除く
-    content = re.sub(TRACKING_PIXEL, "", content)
-    content = content.strip()
+    p = _Sanitizer()
+    p.feed(body_html)
+    p.close()
+    content = "".join(p.out).strip()
     if len(content.encode()) > MAX_CONTENT_BYTES:
         raise ArchiveError("content too large")
     return content
@@ -182,16 +243,26 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirect)
 
 
+def ascii_url(url):
+    return urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%")
+
+
 def head_location(url):
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
-    try:
-        _opener.open(req, timeout=HTTP_TIMEOUT)
-        return None
-    except urllib.error.HTTPError as e:
-        loc = e.headers.get("Location")
-        if e.code in (301, 302, 303, 307, 308) and loc:
-            return urllib.parse.urljoin(url, loc)
-        return None
+    """リダイレクト先を返す。リダイレクトしないなら None、一時的なエラーなら ArchiveError。"""
+    for method in ("HEAD", "GET"):
+        req = urllib.request.Request(ascii_url(url), method=method, headers={"User-Agent": USER_AGENT})
+        try:
+            with _opener.open(req, timeout=HTTP_TIMEOUT):
+                return None
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location")
+            if e.code in (301, 302, 303, 307, 308) and loc:
+                return urllib.parse.urljoin(url, loc)
+            if method == "HEAD" and e.code in (405, 501):
+                continue
+            if e.code in (408, 425, 429) or e.code >= 500:
+                raise ArchiveError(f"link check -> {e.code}") from None
+            return None
 
 
 def host_of(url):
@@ -211,19 +282,28 @@ def resolve_article_url(rule, links, head=head_location):
     アクセスしない (メール内の任意の URL を取得しないため)。
     """
     for link in links:
-        url = link
-        for _ in range(MAX_HOPS + 1):
-            if not url.startswith("https://"):
-                break
-            candidate = normalize(url, rule["strip_query"])
-            if rule["url_pattern"].match(candidate):
-                return candidate
-            if host_of(url) not in rule["resolve_hosts"]:
-                break
-            nxt = head(url)
-            if not nxt:
-                break
-            url = nxt
+        try:
+            found = follow_link(rule, link, head)
+        except (ValueError, http.client.HTTPException):
+            # 壊れたリンクは、そのリンクだけを飛ばす
+            continue
+        if found:
+            return found
+    return None
+
+
+def follow_link(rule, url, head):
+    for _ in range(MAX_HOPS + 1):
+        if not url.startswith("https://"):
+            break
+        candidate = normalize(url, rule["strip_query"])
+        if rule["url_pattern"].match(candidate):
+            return candidate
+        if host_of(url) not in rule["resolve_hosts"]:
+            break
+        url = head(url)
+        if not url:
+            break
     return None
 
 
@@ -253,11 +333,11 @@ class _Title(html.parser.HTMLParser):
 def page_title(url, host_allowed):
     if host_of(url) not in host_allowed:
         return None
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
+        req = urllib.request.Request(ascii_url(url), headers={"User-Agent": USER_AGENT})
         with _opener.open(req, timeout=HTTP_TIMEOUT) as r:
             raw = r.read(PAGE_READ_BYTES).decode("utf-8", "replace")
-    except (urllib.error.URLError, TimeoutError):
+    except (OSError, ValueError, http.client.HTTPException):
         return None
     p = _Title()
     try:
@@ -353,7 +433,8 @@ def process(rule, msg, wallabag, state, dry_run, verbose):
     if verbose:
         print(f"  url: {url}")
     # 手動保存 (ブラウザ拡張など) の URL にはクエリが付くことがあるので、その形も照合する
-    variants = [url] + [f"{url}?{q}" for q in rule["exists_queries"]]
+    sep = "&" if "?" in url else "?"
+    variants = [url] + [f"{url}{sep}{q}" for q in rule["exists_queries"]]
     if any(wallabag.exists(v) for v in variants):
         state.mark_skipped(key, "already in wallabag")
         return "exists"
@@ -371,6 +452,13 @@ def process(rule, msg, wallabag, state, dry_run, verbose):
     return "archived"
 
 
+def describe(error):
+    # 想定外の例外のメッセージには URL や本文の断片が入りうるので、型名だけを出す
+    if isinstance(error, (ArchiveError, OSError)):
+        return str(error)[:200]
+    return type(error).__name__
+
+
 def cmd_run(args):
     rules = load_rules(args.rules)
     if args.rule:
@@ -382,17 +470,23 @@ def cmd_run(args):
     wallabag.login()
     failed = 0
     for rule in rules:
-        limit = args.limit or rule["max_per_run"]
-        todo = [m for m in search(rule) if not state.seen(f"{rule['name']}:{m['id']}")]
+        limit = rule["max_per_run"] if args.limit is None else args.limit
+        try:
+            todo = [m for m in search(rule) if not state.seen(f"{rule['name']}:{m['id']}")]
+        except Exception as e:
+            failed += 1
+            print(f"[{rule['name']}] search error: {describe(e)}", file=sys.stderr)
+            continue
         print(f"[{rule['name']}] {len(todo)} pending (limit {limit})")
         for msg in todo[:limit]:
             try:
                 result = process(rule, msg, wallabag, state, args.dry_run, args.verbose)
-            except (ArchiveError, json.JSONDecodeError, KeyError, OSError) as e:
+            # 1 通の失敗で後続のメールが止まらないようにする
+            except Exception as e:
                 result = "failed"
                 failed += 1
-                print(f"  id={msg['id']} error: {e}", file=sys.stderr)
-                state.mark_failed(f"{rule['name']}:{msg['id']}", str(e)[:200])
+                print(f"  id={msg['id']} error: {describe(e)}", file=sys.stderr)
+                state.mark_failed(f"{rule['name']}:{msg['id']}", describe(e))
             else:
                 print(f"  id={msg['id']} {result}")
             if not args.dry_run:
@@ -402,12 +496,21 @@ def cmd_run(args):
 
 def cmd_status(args):
     state = State(args.state)
-    print(f"done {len(state.data['done'])}, skipped {len(state.data['skipped'])}")
+    retrying = [k for k in state.data["failed"] if not state.seen(k)]
+    print(f"done {len(state.data['done'])}, skipped {len(state.data['skipped'])}, retrying {len(retrying)}")
     reasons = {}
     for v in state.data["skipped"].values():
         reasons[v["reason"]] = reasons.get(v["reason"], 0) + 1
     for reason, n in sorted(reasons.items()):
         print(f"  skipped: {reason} x{n}")
+    return 0
+
+
+def cmd_retry(args):
+    state = State(args.state)
+    n = state.retry()
+    state.save()
+    print(f"{n} skipped messages will be processed again")
     return 0
 
 
@@ -424,11 +527,13 @@ def main(argv=None):
     r.set_defaults(func=cmd_run)
     s = sub.add_parser("status", help="処理済みの件数")
     s.set_defaults(func=cmd_status)
+    t = sub.add_parser("retry", help="skip したメールを再処理の対象に戻す")
+    t.set_defaults(func=cmd_retry)
     args = p.parse_args(argv)
     try:
         return args.func(args)
-    except ArchiveError as e:
-        print(f"error: {e}", file=sys.stderr)
+    except (ArchiveError, OSError, ValueError, KeyError, http.client.HTTPException) as e:
+        print(f"error: {describe(e)}", file=sys.stderr)
         return 2
 
 

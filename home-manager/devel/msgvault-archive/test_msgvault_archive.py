@@ -1,6 +1,7 @@
 import re
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -46,7 +47,17 @@ class TrackingPixel(unittest.TestCase):
         for gone in ('<img src=a width="1" height="1">', '<img src=a height=1>', "<img src=a width='1px'>"):
             self.assertEqual(ma.clean_content(f"<body>{gone}</body>"), "", gone)
         for kept in ('<img src=a width="100">', '<img src=a width="150" height="120">', '<img src=a width="1200">'):
-            self.assertEqual(ma.clean_content(f"<body>{kept}</body>"), kept, kept)
+            self.assertIn("<img", ma.clean_content(f"<body>{kept}</body>"), kept)
+
+
+class Sanitize(unittest.TestCase):
+    def test_drops_active_content(self):
+        c = ma.clean_content(
+            '<p onclick="x()">a</p><img src="https://e/a.png" onerror="x()">'
+            '<iframe src="https://e/">in</iframe><script>x()</script >'
+            '<a href=" java\tscript:x()">b</a>&lt;script&gt;'
+        )
+        self.assertEqual(c, '<p>a</p><img src="https://e/a.png"><a>b</a>&lt;script&gt;')
 
 
 class Resolve(unittest.TestCase):
@@ -90,6 +101,39 @@ class Resolve(unittest.TestCase):
         )
         got = ma.resolve_article_url(RULE, ["https://link.example.com/a", "https://link.example.com/b"], head)
         self.assertEqual(got, "https://example.com/u/n/n1")
+
+
+class BrokenLinks(unittest.TestCase):
+    def test_broken_link_is_skipped(self):
+        links = ["https://[abc", "https://example.com/u/n/n1"]
+        self.assertEqual(ma.resolve_article_url(RULE, links, lambda url: None), "https://example.com/u/n/n1")
+
+    def test_transient_error_is_not_treated_as_no_url(self):
+        def head(url):
+            raise ma.ArchiveError("link check -> 503")
+
+        with self.assertRaises(ma.ArchiveError):
+            ma.resolve_article_url(RULE, ["https://link.example.com/a"], head)
+
+
+class HeadLocation(unittest.TestCase):
+    def error(self, code, location=None):
+        headers = {"Location": location} if location else {}
+        return urllib.error.HTTPError("https://e/", code, "", headers, None)
+
+    def test_status_handling(self):
+        for code in (429, 500, 503):
+            with mock.patch.object(ma._opener, "open", side_effect=self.error(code)):
+                with self.assertRaises(ma.ArchiveError, msg=code):
+                    ma.head_location("https://e/")
+        with mock.patch.object(ma._opener, "open", side_effect=self.error(404)):
+            self.assertIsNone(ma.head_location("https://e/"))
+
+    def test_falls_back_to_get(self):
+        side = [self.error(405), self.error(302, "/b")]
+        with mock.patch.object(ma._opener, "open", side_effect=side) as m:
+            self.assertEqual(ma.head_location("https://e/a"), "https://e/b")
+        self.assertEqual(m.call_args.args[0].get_method(), "GET")
 
 
 class FakeWallabag:
@@ -150,12 +194,28 @@ class Process(unittest.TestCase):
     def test_no_html_is_skipped(self):
         self.assertEqual(self.run_process({"body_html": "", "subject": "s"}, FakeWallabag()), "skipped")
 
-    def test_repeated_failures_are_given_up(self):
-        for _ in range(ma.MAX_FAILURES - 1):
+    def test_failures_are_given_up_only_after_the_grace_period(self):
+        for _ in range(ma.MAX_FAILURES + 1):
             self.state.mark_failed("t:7", "boom")
         self.assertFalse(self.state.seen("t:7"))
+        self.state.data["failed"]["t:7"]["first"] = "2000-01-01T00:00:00+00:00"
         self.state.mark_failed("t:7", "boom")
         self.assertTrue(self.state.seen("t:7"))
+
+    def test_retry_keeps_existing_entries_skipped(self):
+        self.state.mark_skipped("t:1", "no article url")
+        self.state.mark_skipped("t:2", "already in wallabag")
+        self.assertEqual(self.state.retry(), 1)
+        self.assertFalse(self.state.seen("t:1"))
+        self.assertTrue(self.state.seen("t:2"))
+
+    def test_query_variant_joins_with_ampersand(self):
+        url = "https://example.com/a?id=1"
+        wb = FakeWallabag(existing=[url + "&from=email"])
+        with mock.patch.object(ma, "fetch_message", return_value=self.full()), mock.patch.object(
+            ma, "resolve_article_url", return_value=url
+        ):
+            self.assertEqual(ma.process(RULE, {"id": 7}, wb, self.state, False, False), "exists")
 
     def test_state_roundtrip(self):
         self.state.mark_done("a:1", 5)
@@ -176,6 +236,26 @@ class Search(unittest.TestCase):
         self.assertEqual(len(got), ma.SEARCH_PAGE + 1)
         self.assertEqual(got[0]["id"], 1000)
         self.assertEqual(m.call_count, 2)
+
+
+class Run(unittest.TestCase):
+    def run_cmd(self, limit, search):
+        rules = [dict(RULE, name=n, max_per_run=10) for n in ("a", "b")]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            ma, "load_rules", return_value=rules
+        ), mock.patch.object(ma.Wallabag, "from_env"), mock.patch.object(
+            ma, "search", side_effect=search
+        ), mock.patch.object(ma, "process", return_value="archived") as process, mock.patch("sys.stdout"), mock.patch(
+            "sys.stderr"
+        ):
+            code = ma.main(["--state", str(Path(tmp) / "s.json"), "run", "--limit", str(limit)])
+        return code, process.call_count
+
+    def test_limit_zero_processes_nothing(self):
+        self.assertEqual(self.run_cmd(0, [[{"id": 1}], [{"id": 2}]]), (0, 0))
+
+    def test_search_failure_does_not_stop_other_rules(self):
+        self.assertEqual(self.run_cmd(5, [ma.ArchiveError("x"), [{"id": 2}]]), (1, 1))
 
 
 if __name__ == "__main__":
