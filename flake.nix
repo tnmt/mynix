@@ -66,6 +66,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    mddog = {
+      url = "github:qu8n/mddog";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-claude-code.url = "github:ryoppippi/nix-claude-code";
 
     nix-steipete-tools = {
