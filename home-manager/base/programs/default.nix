@@ -9,6 +9,7 @@
     ./bat.nix
     ./btop.nix
     ./eza.nix
+    ./glow.nix
     ./mddog.nix
     ./tig.nix
     ./git.nix
