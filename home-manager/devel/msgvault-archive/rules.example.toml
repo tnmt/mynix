@@ -1,0 +1,20 @@
+# ~/.config/msgvault-archive/rules.toml の例。ルールごとに msgvault を検索し、
+# メール HTML を本文として wallabag に登録する。
+
+[[rule]]
+name = "note"
+query = "from:note.com"
+# 起点の日付(必須)。この日以降のメールだけを対象にする。
+since = "2026-12-26"
+# 記事 URL の判定。リンクを辿った結果(クエリ除去後)のうち、最初に一致したものを使う。
+url_pattern = '^https://note\.com/[\w-]+/n/n\w+$'
+# リダイレクトを辿ってよいホスト。これ以外のリンクにはアクセスしない。
+resolve_hosts = ["link.note.com", "note.com"]
+# wallabag に同じ記事があるかの照合で、正規 URL に加えて試すクエリ。ブラウザ拡張で
+# 保存した記事は、メールのリンク由来のクエリ付きで登録されていることがある。
+exists_queries = ["from=email"]
+# "page": 記事ページの og:title / <title>、取れなければ件名。"subject": 件名。
+title = "page"
+tags = ["note"]
+archive = false
+max_per_run = 10
