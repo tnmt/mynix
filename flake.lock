@@ -301,6 +301,27 @@
         "type": "github"
       }
     },
+    "mddog": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nixpkgs-26_05-darwin": "nixpkgs-26_05-darwin"
+      },
+      "locked": {
+        "lastModified": 1798661814,
+        "narHash": "sha256-hnXOpmgynnUYdChIhiBj+JnvAsFQpapuJGJQemgyE8I=",
+        "owner": "qu8n",
+        "repo": "mddog",
+        "rev": "75ae5089cc63ee0fc2f3a812ba7e68a465ff5d6f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "qu8n",
+        "repo": "mddog",
+        "type": "github"
+      }
+    },
     "nix-claude-code": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -370,6 +391,22 @@
       "original": {
         "owner": "NixOS",
         "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-26_05-darwin": {
+      "locked": {
+        "lastModified": 1795147381,
+        "narHash": "sha256-8Zhru7g6o6N01kCIHIPXwt8gSp982cPzph/rXPVfzXc=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ca9c2429e2d01d6e75541ba92ef4e62faad696e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-26.05-darwin",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -504,6 +541,7 @@
         "home-manager-darwin": "home-manager-darwin",
         "hyprdynamicmonitors": "hyprdynamicmonitors",
         "kiseki": "kiseki",
+        "mddog": "mddog",
         "nix-claude-code": "nix-claude-code",
         "nix-steipete-tools": "nix-steipete-tools",
         "nixos-wsl": "nixos-wsl",
