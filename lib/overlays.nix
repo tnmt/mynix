@@ -44,6 +44,7 @@
     {
       inherit (nurPackages)
         asyar
+        fcitx5-karukan
         sozoro-bridge
         givy
         immurok

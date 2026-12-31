@@ -54,6 +54,7 @@ in
     ./newsflash.nix
     ./vimiv.nix
     ./zathura.nix
+    ./karukan.nix
   ];
   home.packages = with pkgs; [
     # browser

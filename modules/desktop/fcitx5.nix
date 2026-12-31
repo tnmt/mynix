@@ -10,6 +10,7 @@ in
       waylandFrontend = true;
       addons = with pkgs; [
         fcitx5-mozc
+        fcitx5-karukan
         fcitx5-gtk
         fcitx5-tokyonight
         qt6Packages.fcitx5-configtool
@@ -26,6 +27,9 @@ in
           };
           "Groups/0/Items/1" = {
             "Name" = "mozc";
+          };
+          "Groups/0/Items/2" = {
+            "Name" = "karukan";
           };
           "GroupOrder" = {
             "0" = "Default";
