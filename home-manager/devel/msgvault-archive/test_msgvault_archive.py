@@ -41,6 +41,14 @@ class Links(unittest.TestCase):
         self.assertIn("img.example.net", c)
 
 
+class TrackingPixel(unittest.TestCase):
+    def test_only_one_pixel_images_are_removed(self):
+        for gone in ('<img src=a width="1" height="1">', '<img src=a height=1>', "<img src=a width='1px'>"):
+            self.assertEqual(ma.clean_content(f"<body>{gone}</body>"), "", gone)
+        for kept in ('<img src=a width="100">', '<img src=a width="150" height="120">', '<img src=a width="1200">'):
+            self.assertEqual(ma.clean_content(f"<body>{kept}</body>"), kept, kept)
+
+
 class Resolve(unittest.TestCase):
     def head(self, table):
         calls = []
@@ -142,10 +150,32 @@ class Process(unittest.TestCase):
     def test_no_html_is_skipped(self):
         self.assertEqual(self.run_process({"body_html": "", "subject": "s"}, FakeWallabag()), "skipped")
 
+    def test_repeated_failures_are_given_up(self):
+        for _ in range(ma.MAX_FAILURES - 1):
+            self.state.mark_failed("t:7", "boom")
+        self.assertFalse(self.state.seen("t:7"))
+        self.state.mark_failed("t:7", "boom")
+        self.assertTrue(self.state.seen("t:7"))
+
     def test_state_roundtrip(self):
         self.state.mark_done("a:1", 5)
         self.state.save()
         self.assertTrue(ma.State(self.state.path).seen("a:1"))
+
+
+
+class Search(unittest.TestCase):
+    def test_pages_until_exhausted_and_sorts_oldest_first(self):
+        rule = {"query": "q", "since": "2026-01-01"}
+        pages = [
+            [{"id": i, "sent_at": f"2026-02-{i % 28 + 1:02d}"} for i in range(ma.SEARCH_PAGE)],
+            [{"id": 1000, "sent_at": "2026-01-02"}],
+        ]
+        with mock.patch.object(ma, "msgvault_json", side_effect=pages) as m:
+            got = ma.search(rule)
+        self.assertEqual(len(got), ma.SEARCH_PAGE + 1)
+        self.assertEqual(got[0]["id"], 1000)
+        self.assertEqual(m.call_count, 2)
 
 
 if __name__ == "__main__":

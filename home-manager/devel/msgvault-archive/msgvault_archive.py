@@ -20,7 +20,13 @@ import urllib.request
 from pathlib import Path
 
 USER_AGENT = "msgvault-archive"
+TRACKING_PIXEL = re.compile(
+    r"""(?isx)<img\b[^>]*?\s(?:width|height)\s*=\s*(?:"1(?:px)?"|'1(?:px)?'|1(?:px)?(?=[\s>/]))[^>]*>"""
+)
 MAX_HOPS = 5
+MAX_FAILURES = 3
+SEARCH_PAGE = 100
+SEARCH_MAX_PAGES = 50
 MAX_CONTENT_BYTES = 5 * 1024 * 1024
 PAGE_READ_BYTES = 512 * 1024
 HTTP_TIMEOUT = 20
@@ -74,7 +80,7 @@ def load_rules(path):
 class State:
     def __init__(self, path):
         self.path = Path(path)
-        self.data = {"done": {}, "skipped": {}}
+        self.data = {"done": {}, "skipped": {}, "failed": {}}
         if self.path.exists():
             self.data.update(json.loads(self.path.read_text()))
 
@@ -83,6 +89,12 @@ class State:
 
     def mark_done(self, key, entry_id):
         self.data["done"][key] = {"entry": entry_id, "at": now()}
+
+    def mark_failed(self, key, error):
+        n = self.data["failed"].get(key, {}).get("count", 0) + 1
+        self.data["failed"][key] = {"count": n, "error": error, "at": now()}
+        if n >= MAX_FAILURES:
+            self.mark_skipped(key, f"gave up after {n} failures: {error}")
 
     def mark_skipped(self, key, reason):
         self.data["skipped"][key] = {"reason": reason, "at": now()}
@@ -108,9 +120,16 @@ def msgvault_json(*args):
     return json.loads(p.stdout)
 
 
-def search(rule, limit):
+def search(rule):
     query = f"{rule['query']} after:{rule['since']}"
-    hits = msgvault_json("search", query, "--json", "-n", str(limit))
+    hits = []
+    for page in range(SEARCH_MAX_PAGES):
+        got = msgvault_json(
+            "search", query, "--json", "-n", str(SEARCH_PAGE), "--offset", str(page * SEARCH_PAGE)
+        )
+        hits.extend(got)
+        if len(got) < SEARCH_PAGE:
+            break
     # 古い順に処理する (上限で切れても、次回に新しい側が残る)
     return sorted(hits, key=lambda m: m["sent_at"])
 
@@ -145,9 +164,7 @@ def clean_content(body_html):
     content = m.group(1) if m else body_html
     content = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", "", content)
     # 開封トラッキング用の 1px 画像は、wallabag が表示時に取得してしまうので除く
-    content = re.sub(
-        r"(?is)<img\b[^>]*\b(?:width|height)\s*=\s*[\"']?1(?:px)?[\"']?[^>]*>", "", content
-    )
+    content = re.sub(TRACKING_PIXEL, "", content)
     content = content.strip()
     if len(content.encode()) > MAX_CONTENT_BYTES:
         raise ArchiveError("content too large")
@@ -199,7 +216,7 @@ def resolve_article_url(rule, links, head=head_location):
             if not url.startswith("https://"):
                 break
             candidate = normalize(url, rule["strip_query"])
-            if rule["url_pattern"].search(candidate):
+            if rule["url_pattern"].match(candidate):
                 return candidate
             if host_of(url) not in rule["resolve_hosts"]:
                 break
@@ -238,7 +255,7 @@ def page_title(url, host_allowed):
         return None
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
+        with _opener.open(req, timeout=HTTP_TIMEOUT) as r:
             raw = r.read(PAGE_READ_BYTES).decode("utf-8", "replace")
     except (urllib.error.URLError, TimeoutError):
         return None
@@ -366,7 +383,7 @@ def cmd_run(args):
     failed = 0
     for rule in rules:
         limit = args.limit or rule["max_per_run"]
-        todo = [m for m in search(rule, 200) if not state.seen(f"{rule['name']}:{m['id']}")]
+        todo = [m for m in search(rule) if not state.seen(f"{rule['name']}:{m['id']}")]
         print(f"[{rule['name']}] {len(todo)} pending (limit {limit})")
         for msg in todo[:limit]:
             try:
@@ -375,6 +392,7 @@ def cmd_run(args):
                 result = "failed"
                 failed += 1
                 print(f"  id={msg['id']} error: {e}", file=sys.stderr)
+                state.mark_failed(f"{rule['name']}:{msg['id']}", str(e)[:200])
             else:
                 print(f"  id={msg['id']} {result}")
             if not args.dry_run:
