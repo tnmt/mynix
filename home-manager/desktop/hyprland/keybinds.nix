@@ -258,12 +258,6 @@ let
       ''hl.dsp.exec_cmd("noctalia msg panel-toggle control-center notifications")''
     )
 
-    # Voice input
-    (b "SUPER + M" "Toggle voice input" ''hl.dsp.exec_cmd("voice-input")'')
-    (b "SUPER + SHIFT + M" "Toggle voice input (LLM refine)"
-      ''hl.dsp.exec_cmd("voice-input --refine")''
-    )
-
     # System
     (b "SUPER + ESCAPE" "System menu" ''hl.dsp.exec_cmd("noctalia msg panel-toggle session")'')
     (b "SUPER + CTRL + L" "Lock system" ''hl.dsp.exec_cmd("noctalia msg session lock")'')

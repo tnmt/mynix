@@ -42,12 +42,6 @@ in
       '';
     };
 
-    voiceInput = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = "Expose voice_input_openrouter_api_key as a user-owned system secret.";
-    };
-
     typesafe = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -128,11 +122,6 @@ in
       // (lib.optionalAttrs (cfg.sshPrivate.role == "client") (
         sopsShared.mkSshPrivateSecrets { inherit personalSopsFile; }
       ))
-      // (lib.optionalAttrs cfg.voiceInput {
-        voice_input_openrouter_api_key = {
-          sopsFile = commonSopsFile;
-        };
-      })
       // (lib.optionalAttrs cfg.typesafe {
         typesafe_api_key = {
           sopsFile = commonSopsFile;

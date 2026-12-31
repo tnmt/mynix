@@ -75,15 +75,8 @@ in
     # pdf
     pdfarranger
 
-    # filer
-    ranger
-
     # cui image viewer
     chafa
-
-    # gui image viewer
-    vimiv-qt
-    mcomix
 
     # screenshot
     flameshot

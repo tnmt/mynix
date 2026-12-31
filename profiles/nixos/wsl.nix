@@ -86,7 +86,6 @@ in
   # sole workstation; re-parameterise if that changes.
   mynix.profiles.userTemplates = {
     enable = true;
-    voiceInput = false;
     sshPrivate = {
       role = "client";
       tier = "workstation";

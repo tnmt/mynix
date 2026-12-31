@@ -7,6 +7,5 @@
     ../../home-manager/desktop/apps.nix # OS 非依存の個別アプリ (darwin と共有)
     ../../home-manager/desktop/hyprland
     ../../home-manager/desktop/terminal
-    ../../home-manager/desktop/voice-input
   ];
 }
